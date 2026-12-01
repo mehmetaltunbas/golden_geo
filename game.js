@@ -78,20 +78,20 @@ async function next(){
  if(!g)throw Error('Konum bulunamadı. Tekrar dene.');gameId=g.id;panorama.setPano(g.pano);panorama.setPov({heading:g.heading,pitch:0});panorama.setZoom(0);panorama.setVisible(true);map.setCenter(region==='turkey'?{lat:39,lng:35}:region==='europe'?{lat:50,lng:15}:{lat:20,lng:0});map.setZoom(region==='turkey'?5:region==='europe'?4:2);$('history').replaceChildren();$('score').textContent='';$('guess').textContent='Tahmini onayla';phase='guess';status('Tek tahmin hakkın var.');setMapCollapsed(mobileLayout.matches);
  }catch(e){phase='idle';status(e.message);$('guess').textContent='Tekrar dene';$('guess').disabled=false;setMapCollapsed(false);}finally{saving=false;}
 }
-const playerPalette=['#b45309','#dc2626','#2563eb','#9333ea','#0891b2','#db2777','#4f46e5','#a16207','#475569','#0f766e'];
+const playerPalette=['#2563eb','#dc2626','#9333ea','#ea580c','#0891b2','#db2777','#4f46e5','#a16207','#475569','#0f766e'];
 function playerColor(name,used){let hash=0;for(const c of name)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;let i=hash%playerPalette.length;for(let j=0;j<playerPalette.length;j++){const color=playerPalette[(i+j)%playerPalette.length];if(!used.has(color)){used.add(color);return color;}}return playerPalette[i];}
 function midpoint(a,b){const rad=Math.PI/180;const x=p=>[Math.cos(p.lat*rad)*Math.cos(p.lng*rad),Math.cos(p.lat*rad)*Math.sin(p.lng*rad),Math.sin(p.lat*rad)];const u=x(a),v=x(b),w=u.map((n,i)=>n+v[i]);if(Math.hypot(...w)<1e-8)return b;return {lat:Math.atan2(w[2],Math.hypot(w[0],w[1]))/rad,lng:Math.atan2(w[1],w[0])/rad};}
 function draw(rows){
  if(!rows.length)return;
  for(const x of overlays)x.setMap(null);overlays=[];
  const bounds=new google.maps.LatLngBounds();const t={lat:rows[0].target_lat,lng:rows[0].target_lng};bounds.extend(t);
- const used=new Set(), colors=new Map();for(const r of [...rows].sort((a,b)=>String(a.player).localeCompare(String(b.player))))if(!colors.has(r.player))colors.set(r.player,playerColor(String(r.player),used));
+ const colors=new Map(); [...rows].sort((a,b)=>String(a.player).localeCompare(String(b.player)) || a.lat-b.lat || a.lng-b.lng).forEach((r,i)=>colors.set(r,playerPalette[i%playerPalette.length]));
  const label=(text,color)=>({text,color,fontSize:'13px',fontWeight:'bold',className:'geo-result-label'});
  const pin=(color)=>({path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:2,labelOrigin:new google.maps.Point(0,-2.5)});
  overlays.push(new google.maps.Marker({map,position:t,icon:pin('#15803d'),label:label('Gerçek konum','#15803d'),title:'Gerçek konum',zIndex:1000}));
  $('history').replaceChildren();
- rows.forEach((r,i)=>{const pos={lat:r.lat,lng:r.lng},color=colors.get(r.player),distance=Number(r.km).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km';bounds.extend(pos);
- overlays.push(new google.maps.Polyline({map,path:[t,pos],geodesic:true,strokeColor:color,strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeColor:color,strokeOpacity:1,strokeWeight:3,scale:3},offset:'0',repeat:'14px'}]}));
+ rows.forEach((r,i)=>{const pos={lat:r.lat,lng:r.lng},color=colors.get(r),distance=Number(r.km).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km';bounds.extend(pos);
+ overlays.push(new google.maps.Polyline({map,path:[t,pos],geodesic:true,strokeColor:color,strokeOpacity:0.9,strokeWeight:3}));
  overlays.push(new google.maps.Marker({map,position:pos,icon:pin(color),label:label(String(r.player),color),title:r.player+' · '+distance,zIndex:100+i}));
  if(Number(r.km)>0.01)overlays.push(new google.maps.Marker({map,position:midpoint(t,pos),icon:{path:google.maps.SymbolPath.CIRCLE,scale:0,fillOpacity:0,strokeOpacity:0},label:label(distance,color),clickable:false,zIndex:10+i}));
  const el=document.createElement('div');const dot=document.createElement('span');dot.style.cssText='display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:'+color;el.append(dot,document.createTextNode(`${i+1}. ${r.player}: ${distance} · ${r.score} puan`));$('history').append(el);
