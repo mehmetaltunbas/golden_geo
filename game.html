@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GoldenGeoHunter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <strong>GoldenGeoHunter</strong>
+        <span id="round">Tur 0/5</span>
+        <span id="score">0 puan</span>
+        <a href="index.html" style="color:#e9bd65">Menü</a><button id="settings">Yeni oyun</button>
+    </header>
+    <div id="street"></div>
+    <section id="panel">
+        <button id="openMap" aria-controls="mapContent" aria-expanded="false">🗺 Haritayı aç</button>
+        <div id="mapContent">
+        <div id="mapToolbar">
+            <button id="expand">Haritayı büyüt</button>
+            <button id="collapseMap" aria-controls="mapContent">Köşeye küçült</button>
+        </div>
+        <div id="map"></div>
+        <div id="attempts" aria-label="Tahmin hakları"></div>
+        <div id="history"></div>
+        <div id="status" aria-live="polite">Oyunu başlat.</div>
+        <button id="guess" disabled>Tahmini onayla</button>
+        </div>
+    </section>
+    <dialog id="setup">
+        <h2>GoldenGeoHunter</h2>
+        <p>Gerçek sokakları keşfet. Beş tur, her turda altı tahmin. Hedefe 1 km veya daha yakın ol. Toplam 25.000 puan.</p>
+
+        <label>Bölge
+            <select id="region">
+                <option value="world">Dünya</option>
+                <option value="europe">Avrupa</option>
+                <option value="turkey">Türkiye</option>
+            </select>
+        </label>
+        <p id="error"></p>
+        <button id="start">Oyunu başlat</button>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
