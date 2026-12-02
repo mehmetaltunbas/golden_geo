@@ -5,7 +5,6 @@ function action(id, fn) { $(id).onclick = async () => { try { const result = awa
 action('login',()=>db.auth.signInWithPassword({email:$('email').value,password:$('password').value}));
 action('register',async()=>{const r=await db.auth.signUp({email:$('email').value,password:$('password').value,options:{emailRedirectTo:redirect}});if(!r.error)msg('E-posta doğrulama bağlantısını kontrol et.');return r;});
 action('reset',async()=>{const r=await db.auth.resetPasswordForEmail($('email').value,{redirectTo:redirect});if(!r.error)msg('Şifre yenileme e-postasını kontrol et.');return r;});
-action('google',()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect}}));
 action('logout',()=>db.auth.signOut());
 $('play').onclick=()=>location.href='game.html';
 $('guest').onclick=()=>location.href='game.html?guest=1';
