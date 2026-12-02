@@ -1,8 +1,61 @@
 
         const $ = id => document.getElementById(id);
-        const turkey = [[41.01,28.98],[39.93,32.85],[38.42,27.14],[36.89,30.70],[40.19,29.06],[37.87,32.48],[37,35.32],[41.29,36.33],[39.75,37.02],[38.67,39.22],[37.92,40.23],[40.99,39.72]];
-        const europe = [[48.85,2.35],[52.52,13.4],[41.9,12.5],[40.42,-3.7],[51.5,-.12],[59.33,18.07],[50.08,14.43],[47.5,19.04],[38.72,-9.14],[60.17,24.94],[52.23,21.01],[45.81,15.98],[46.95,7.45],[53.35,-6.26],[37.98,23.73]];
-        const world = [...turkey,...europe,[35.68,139.69],[37.56,126.97],[1.35,103.82],[-33.87,151.21],[-36.85,174.76],[40.71,-74],[49.28,-123.12],[19.43,-99.13],[-23.55,-46.63],[-34.6,-58.38],[-33.92,18.42],[14.6,120.98],[13.75,100.5],[43.65,-79.38],[34.05,-118.24],[4.71,-74.07],[-12.05,-77.04],[3.14,101.69]];
+const countries = [
+ [[40.77,30.4],[38.73,35.49],[40.78,29.94]], // Türkiye
+ [[47.22,-1.55],[45.76,4.85],[43.61,3.88]], // France
+ [[51.96,7.63],[49.45,11.08],[48.4,10.9]], // Germany
+ [[41.65,-.88],[36.72,-4.42],[43.26,-2.94]], // Spain
+ [[44.49,11.34],[45.44,10.99],[43.72,10.4]], // Italy
+ [[52.48,-1.9],[53.8,-1.55],[50.72,-1.88]], // UK
+ [[51.44,5.48],[52.09,5.12]], // Netherlands
+ [[51.05,3.72],[50.63,5.57]], // Belgium
+ [[52.41,16.93],[51.11,17.03]], // Poland
+ [[49.2,16.61],[49.75,13.38]], // Czechia
+ [[47.07,15.44],[47.8,13.04]], // Austria
+ [[47.56,7.59],[46.52,6.63]], // Switzerland
+ [[41.55,-8.42],[40.64,-8.65]], // Portugal
+ [[57.71,11.97],[55.6,13.0]], // Sweden
+ [[60.39,5.32],[63.43,10.4]], // Norway
+ [[56.16,10.2],[55.4,10.39]], // Denmark
+ [[61.5,23.76],[60.45,22.27]], // Finland
+ [[53.27,-9.05],[51.9,-8.47]], // Ireland
+ [[46.25,20.15],[47.53,21.63]], // Hungary
+ [[46.77,23.59],[45.76,21.23]], // Romania
+ [[43.21,27.91],[42.14,24.75]], // Bulgaria
+ [[40.64,22.94],[39.64,22.42]], // Greece
+ [[45.55,18.69],[43.51,16.44]], // Croatia
+ [[46.56,15.65],[46.24,14.36]], // Slovenia
+ [[35.18,136.91],[34.69,135.5],[36.56,136.66]], // Japan
+ [[35.87,128.6],[35.16,129.06]], // South Korea
+ [[24.15,120.67],[22.63,120.3]], // Taiwan
+ [[18.79,98.99],[16.44,102.83]], // Thailand
+ [[5.41,100.33],[4.6,101.09]], // Malaysia
+ [[-7.8,110.37],[-6.92,107.61]], // Indonesia
+ [[10.32,123.9],[7.07,125.6]], // Philippines
+ [[17.39,78.49],[12.97,77.59]], // India
+ [[-31.95,115.86],[-34.93,138.6],[-27.47,153.03]], // Australia
+ [[-43.53,172.63],[-37.79,175.28]], // New Zealand
+ [[39.96,-83],[35.23,-80.84],[45.52,-122.68],[39.77,-86.16]], // USA
+ [[51.05,-114.07],[45.42,-75.7],[46.81,-71.21]], // Canada
+ [[20.67,-103.35],[21.88,-102.29]], // Mexico
+ [[-25.43,-49.27],[-19.92,-43.94],[-22.91,-47.06]], // Brazil
+ [[-31.42,-64.18],[-32.95,-60.65]], // Argentina
+ [[-36.83,-73.05],[-33.05,-71.62]], // Chile
+ [[6.25,-75.57],[3.45,-76.53]], // Colombia
+ [[-16.4,-71.54],[-8.11,-79.03]], // Peru
+ [[-34.9,-56.16],[-34.48,-54.33]], // Uruguay
+ [[-29.86,31.02],[-25.75,28.19]], // South Africa
+ [[-1.29,36.82],[-4.04,39.67]], // Kenya
+ [[6.69,-1.62],[5.56,-.2]], // Ghana
+ [[44.82,20.46],[45.25,19.84]], // Serbia
+ [[48.72,21.26],[48.15,17.11]], // Slovakia
+ [[58.38,26.72],[59.44,24.75]], // Estonia
+ [[54.9,23.9],[55.71,21.14]], // Lithuania
+ [[56.95,24.1],[56.51,21.01]] // Latvia
+];
+const randomItem=a=>a[Math.floor(Math.random()*a.length)];
+function randomLocation(){const [lat,lng]=randomItem(randomItem(countries));const angle=Math.random()*2*Math.PI;const km=Math.sqrt(4+Math.random()*45);return {lat:lat+km*Math.cos(angle)/111.2,lng:lng+km*Math.sin(angle)/(111.2*Math.cos(lat*Math.PI/180))};}
+
 let map,panorama,service,marker,chosen,phase='idle',saving=false,region='world',gameId,guest=false,target,overlays=[];
 const status=s=>$('status').textContent=s;
 async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
@@ -64,7 +117,7 @@ async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(e
         }
         function findPanorama(location) {
             return new Promise(resolve => {
-                service.getPanorama({location, radius: 3000, preference: google.maps.StreetViewPreference.NEAREST, source: google.maps.StreetViewSource.OUTDOOR}, (data, result) => {
+                service.getPanorama({location, radius: 650, preference: google.maps.StreetViewPreference.NEAREST, source: google.maps.StreetViewSource.OUTDOOR}, (data, result) => {
                     resolve(result === google.maps.StreetViewStatus.OK ? data : null);
                 });
             });
@@ -78,8 +131,8 @@ async function next(){
  if(saving)return; stopTimer();saving=true;phase='loading';$('guess').disabled=true;status('Konum aranıyor…');
  try{for(const x of overlays)x.setMap(null);overlays=[];if(marker)marker.setMap(null);marker=null;chosen=null;target=null;
  let g=guest?null:await rpc('geo_next',{p_region:region});
- for(let i=0;!g&&i<20;i++){const pool={world,europe,turkey}[region];const [lat,lng]=pool[Math.floor(Math.random()*pool.length)];const d=await findPanorama({lat:lat+(Math.random()-.5)*.12,lng:lng+(Math.random()-.5)*.12});if(!d?.location?.latLng)continue;const heading=Math.random()*360;target=d.location.latLng;g=guest?{pano:d.location.pano,heading}:await rpc('geo_next',{p_region:region,p_pano:d.location.pano,p_lat:target.lat(),p_lng:target.lng(),p_heading:heading});}
- if(!g)throw Error('Konum bulunamadı. Tekrar dene.');gameId=g.id;panorama.setPano(g.pano);panorama.setPov({heading:g.heading,pitch:0});panorama.setZoom(0);panorama.setVisible(true);map.setCenter(region==='turkey'?{lat:39,lng:35}:region==='europe'?{lat:50,lng:15}:{lat:20,lng:0});map.setZoom(region==='turkey'?5:region==='europe'?4:2);$('history').replaceChildren();$('score').textContent='';$('guess').textContent='Tahmini onayla';phase='guess';status('Tek tahmin hakkın var.');setMapCollapsed(mobileLayout.matches);startTimer(guest?60000:Math.max(0,g.remaining_ms??60000));
+ for(let i=0;!g&&i<20;i++){const d=await findPanorama(randomLocation());if(!d?.location?.latLng || (d.links?.length ?? 0)<2)continue;const heading=Math.random()*360;target=d.location.latLng;g=guest?{pano:d.location.pano,heading}:await rpc('geo_next',{p_region:region,p_pano:d.location.pano,p_lat:target.lat(),p_lng:target.lng(),p_heading:heading});}
+ if(!g)throw Error('Konum bulunamadı. Tekrar dene.');gameId=g.id;panorama.setPano(g.pano);panorama.setPov({heading:g.heading,pitch:0});panorama.setZoom(0);panorama.setVisible(true);map.setCenter({lat:20,lng:0});map.setZoom(2);$('history').replaceChildren();$('score').textContent='';$('guess').textContent='Tahmini onayla';phase='guess';status('Tek tahmin hakkın var.');setMapCollapsed(mobileLayout.matches);startTimer(guest?60000:Math.max(0,g.remaining_ms??60000));
  }catch(e){phase='idle';status(e.message);$('guess').textContent='Tekrar dene';$('guess').disabled=false;setMapCollapsed(false);}finally{saving=false;if(phase==='guess')tick();}
 }
 const playerPalette=['#2563eb','#dc2626','#9333ea','#ea580c','#0891b2','#db2777','#4f46e5','#a16207','#475569','#0f766e'];
@@ -107,5 +160,5 @@ async function submit(timeout=false){if(saving||phase!=='guess'||(!timeout&&!cho
 $('guess').onclick=()=>{if(phase==='result'||phase==='idle')next();else if(phase==='retry'){phase='guess';submit(true);}else submit();};
 $('expand').onclick=()=>{const large=$('panel').classList.toggle('large');$('expand').textContent=large?'Haritayı küçült':'Haritayı büyüt';if(map)google.maps.event.trigger(map,'resize');};
 $('settings').onclick=()=>{if(!saving&&phase!=='guess'&&phase!=='retry')$('setup').showModal();};
-$('start').onclick=async()=>{if(saving)return;$('start').disabled=true;try{await loadGoogle(GOOGLE_KEY);initialize();const {data:{session}}=await db.auth.getSession();guest=!session||new URLSearchParams(location.search).has('guest');region=$('region').value;$('setup').close();await next();}catch(e){$('error').textContent=e.message;}finally{$('start').disabled=false;}};
+$('start').onclick=async()=>{if(saving)return;$('start').disabled=true;try{await loadGoogle(GOOGLE_KEY);initialize();const {data:{session}}=await db.auth.getSession();guest=!session||new URLSearchParams(location.search).has('guest');region='world';$('setup').close();await next();}catch(e){$('error').textContent=e.message;}finally{$('start').disabled=false;}};
 (async()=>{const id=new URLSearchParams(location.search).get('result');if(!id){$('setup').showModal();return;}try{await loadGoogle(GOOGLE_KEY);initialize();const rows=await rpc('geo_results',{p_location:id});if(!rows.length)throw Error('Bu konumun sonuçlarını görmek için önce oynamalısın.');$('street').style.display='none';$('panel').classList.add('large');draw(rows);phase='result';status('Arkadaşların tahminleri');$('guess').textContent='Yeni oyun';$('guess').disabled=false;$('guess').onclick=()=>location.href='game.html';}catch(e){$('setup').showModal();$('error').textContent=e.message;}})();
